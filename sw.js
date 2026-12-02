@@ -1,11 +1,12 @@
 // Generated from the complete static release.
-const revision = "8a380784fa11b755";
+const revision = "0371cf5a95ad3a02";
 const files = [
   "index.html",
   "manifest.webmanifest",
   "pwa.js",
   "pwa.css",
   "hrl.css",
+  "hrl-theme.js",
   "hrl-search.js",
   "hrl-barat-data.js",
   "hrl-poem-notes.js",

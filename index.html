@@ -6,13 +6,10 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icons/icon-192.png">
 <link rel="apple-touch-icon" href="./icons/icon-192.png">
-<link rel="stylesheet" href="./pwa.css">
-<link rel="stylesheet" href="./hrl.css">
-</head><body>
-
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,500&family=Cormorant+SC:wght@500;600&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&display=swap">
+<script src="./hrl-theme.js"></script>
 <style>
 /* Layout: читальный стол — шапка, липкая строка вкладок, колонка чтения; в «Стихах» текст и разбор стоят рядом, как в учебном издании с комментарием */
 :root {
@@ -337,6 +334,9 @@ h1, h2, h3 { font-family: var(--display); font-weight: 600; }
 .theses li { max-width: 72ch; }
 footer { font-family: var(--body); font-style: italic; }
 </style>
+<link rel="stylesheet" href="./pwa.css">
+<link rel="stylesheet" href="./hrl.css">
+</head><body>
 
 <div class="wrap">
   <header class="masthead">
@@ -353,15 +353,18 @@ footer { font-family: var(--body); font-style: italic; }
     <a href="./pushkin.html">Пушкин</a>
     <a id="section-reading" href="#reading">Дополнительная литература</a>
   </nav>
-  <details class="hrl-app"><summary>Приложение</summary>
-    <p id="pwa-status" role="status">Подготовка офлайн-доступа…</p>
-    <button type="button" class="btn" data-pwa-install hidden>Установить</button>
-    <button type="button" class="btn" data-pwa-check>Проверить обновления</button>
-  </details>
+  <div class="hrl-nav-tools">
+    <button type="button" class="btn hrl-theme-btn" data-theme-toggle>Тема: авто</button>
+    <details class="hrl-app"><summary>Приложение</summary>
+      <p id="pwa-status" role="status">Подготовка офлайн-доступа…</p>
+      <button type="button" class="btn" data-pwa-install hidden>Установить</button>
+      <button type="button" class="btn" data-pwa-check>Проверить обновления</button>
+    </details>
+  </div>
 </div>
 <div class="wrap hrl-search">
   <form id="hrl-search-form" role="search"><label for="hrl-query">Поиск по материалам и книге</label>
-    <div><input id="hrl-query" type="search" required><button type="submit" class="btn">Найти</button></div>
+    <div><input id="hrl-query" type="search" placeholder="Слово, строка, автор, тема…" required><button type="submit" class="btn">Найти</button><button type="button" class="btn hrl-search-clear" id="hrl-search-clear" hidden>Очистить</button></div>
   </form>
   <div id="hrl-search-results" aria-live="polite"></div>
 </div>
@@ -4923,8 +4926,28 @@ const LEX = {"de":{"schweigend":["молча, безмолвно","шва́йг�
       el("div", { class: "qa" }, QA.map(([q, a]) => el("details", {}, el("summary", {}, q), el("ul", {}, a.map(x => el("li", { text: x })))))));
   })();
 
+  function plainSearchText(value, out = []) {
+    if (value == null) return out;
+    if (typeof value === "string") {
+      const s = value.trim();
+      if (s && !/^https?:\/\//i.test(s)) out.push(s);
+      return out;
+    }
+    if (Array.isArray(value)) {
+      for (const item of value) plainSearchText(item, out);
+      return out;
+    }
+    if (typeof value === "object") {
+      for (const [k, v] of Object.entries(value)) {
+        if (k === "id" || k === "poet" || k === "link" || k === "href" || k === "url" || k === "full" || k === "mode" || k === "lang") continue;
+        plainSearchText(v, out);
+      }
+    }
+    return out;
+  }
+
   window.hrlStudy = {
-    poems: POEMS.map(p => ({id: p.id, href:poemHref(p.id), title: p.title, text: JSON.stringify([p, GLOSS[p.id], ORIG[p.id], BIO[p.id], ANS[p.id]])})),
+    poems: POEMS.map(p => ({id: p.id, href:poemHref(p.id), title: p.title, text: plainSearchText([p, GLOSS[p.id], ORIG[p.id], BIO[p.id], ANS[p.id]]).join("\n")})),
     theses: HRL_BARAT.theses.flatMap(s => s.items.map(([title, summary, , pages], i) => ({href:thesisHref(s.id, i), title:s.author + " · " + title, text:[summary,pages].filter(Boolean).join(" ")}))),
     sources: sources.map(s => ({href:sourceHref(s.id), title:s.author + " · " + s.section,
       text:[s.biblio,s.note,...(s.points || []).map(row => row.join(" "))].filter(Boolean).join("\n")})),
@@ -4965,5 +4988,6 @@ const LEX = {"de":{"schweigend":["молча, безмолвно","шва́йг�
 
 <script src="./pwa.js" defer></script>
 <script src="./pushkin-data.js" defer></script>
+<script src="./pushkin-notes.js" defer></script>
 <script src="./hrl-search.js" defer></script>
 </body></html>

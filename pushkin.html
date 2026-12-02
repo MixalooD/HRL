@@ -1,1 +1,96 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Пушкин · ИРЛ</title><link rel="manifest" href="./manifest.webmanifest"><link rel="stylesheet" href="./pushkin-base.css"><link rel="stylesheet" href="./hrl.css"><link rel="stylesheet" href="./pwa.css"><link rel="stylesheet" href="./pushkin.css"></head><body><div class="wrap"><header class="masthead"><span class="seal" aria-hidden="true"><img src="gb/book.svg" alt=""></span><h1>ИРЛ</h1><p class="lede">История русской литературы</p></header></div><div class="wrap hrl-nav"><nav class="hrl-sections" aria-label="Разделы ИРЛ"><a href="./#overview">Жуковский, Батюшков, Баратынский</a><a href="./pushkin.html" aria-current="page">Пушкин</a><a href="./#reading">Дополнительная литература</a></nav><details class="hrl-app"><summary>Приложение</summary><p id="pwa-status" role="status">Подготовка офлайн-доступа…</p><button class="btn" type="button" data-pwa-install hidden>Установить</button><button class="btn" type="button" data-pwa-check>Проверить обновления</button></details></div><main class="wrap pushkin-wrap"><header class="hrl-section-heading"><p class="label">История русской литературы</p><h2>Александр Пушкин</h2><p class="intro">Южная и михайловская лирика · тексты, комментарии и подготовка к семинару</p></header><div class="tabs-bar"><nav class="tabs" aria-label="Материалы о Пушкине"><a class="tab" href="#poems">Стихи</a><a class="tab" href="#theses">Тезисы</a><a class="tab" href="#quiz">Тест</a></nav></div><label>Поиск по разделу <input id="search" type="search" placeholder="Слово, строка, комментарий"></label><div id="results" aria-live="polite"></div><section id="poems" class="panel"><h2>Стихотворения</h2><div id="picker"></div><article id="poem"></article></section><section id="theses" class="panel"><h2>Конспекты исследователей</h2><p>Учебный пересказ статей Е. О. Ларионовой и М. Н. Виролайнен и примечаний к стихам.</p><div id="notes"></div></section><section id="quiz" class="panel"><h2>Тест</h2><p>Выберите ответ: пояснение появится сразу. Результаты сохраняются на этом устройстве.</p><button class="btn" id="reset" type="button">Начать заново</button><div id="score" role="status"></div><div id="questions"></div></section><img class="gb-divider gb-light-only" src="gb/divider-cross.svg" alt=""><img class="gb-divider gb-dark-only" src="gb/divider-cross-dark.svg" alt=""><footer><p>ИРЛ · История русской литературы</p></footer></main><script src="./pushkin-data.js"></script><script src="./pushkin-notes.js"></script><script src="./hrl-poem-notes.js"></script><script src="./pushkin.js"></script><script src="./pwa.js" defer></script></body></html>
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Пушкин · ИРЛ</title>
+<meta name="theme-color" content="#e6d8b8">
+<meta name="application-name" content="ИРЛ">
+<meta name="apple-mobile-web-app-title" content="ИРЛ">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,500&family=Cormorant+SC:wght@500;600&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&display=swap">
+<script src="./hrl-theme.js"></script>
+<link rel="stylesheet" href="./pushkin-base.css">
+<link rel="stylesheet" href="./hrl.css">
+<link rel="stylesheet" href="./pwa.css">
+<link rel="stylesheet" href="./pushkin.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="masthead">
+    <span class="seal" aria-hidden="true"><img src="gb/book.svg" alt=""></span>
+    <h1>ИРЛ</h1>
+    <p class="lede">История русской литературы</p>
+  </header>
+</div>
+<div class="wrap hrl-nav">
+  <nav class="hrl-sections" aria-label="Разделы ИРЛ">
+    <a href="./#overview">Жуковский, Батюшков, Баратынский</a>
+    <a href="./pushkin.html" aria-current="page">Пушкин</a>
+    <a href="./#reading">Дополнительная литература</a>
+  </nav>
+  <div class="hrl-nav-tools">
+    <button type="button" class="btn hrl-theme-btn" data-theme-toggle>Тема: авто</button>
+    <details class="hrl-app">
+      <summary>Приложение</summary>
+      <p id="pwa-status" role="status">Подготовка офлайн-доступа…</p>
+      <button class="btn" type="button" data-pwa-install hidden>Установить</button>
+      <button class="btn" type="button" data-pwa-check>Проверить обновления</button>
+    </details>
+  </div>
+</div>
+<main class="wrap pushkin-wrap">
+  <header class="hrl-section-heading">
+    <p class="label">История русской литературы</p>
+    <h2>Александр Пушкин</h2>
+    <p class="intro">Южная и михайловская лирика · тексты, комментарии и подготовка к семинару</p>
+  </header>
+  <div class="tabs-bar">
+    <nav class="tabs" aria-label="Материалы о Пушкине">
+      <a class="tab" href="#poems">Стихи</a>
+      <a class="tab" href="#theses">Тезисы</a>
+      <a class="tab" href="#quiz">Тест</a>
+    </nav>
+  </div>
+  <div class="pushkin-search" role="search">
+    <label for="search">Поиск по разделу</label>
+    <div class="pushkin-search-row">
+      <input id="search" type="search" placeholder="Слово, строка, комментарий, тезис">
+      <button type="button" class="btn hrl-search-clear" id="search-clear" hidden>Очистить</button>
+    </div>
+    <div id="results" aria-live="polite"></div>
+  </div>
+  <section id="poems" class="panel">
+    <h2>Стихотворения</h2>
+    <div id="picker"></div>
+    <article id="poem"></article>
+  </section>
+  <section id="theses" class="panel">
+    <h2>Конспекты исследователей</h2>
+    <p>Учебный пересказ статей Е. О. Ларионовой и М. Н. Виролайнен и примечаний к стихам.</p>
+    <div id="notes"></div>
+  </section>
+  <section id="quiz" class="panel">
+    <h2>Тест</h2>
+    <p>Выберите ответ: пояснение появится сразу. Результаты сохраняются на этом устройстве.</p>
+    <button class="btn" id="reset" type="button">Начать заново</button>
+    <div id="score" role="status"></div>
+    <div id="questions"></div>
+  </section>
+  <img class="gb-divider gb-light-only" src="gb/divider-cross.svg" alt="">
+  <img class="gb-divider gb-dark-only" src="gb/divider-cross-dark.svg" alt="">
+  <footer>
+    <p>ИРЛ · История русской литературы</p>
+  </footer>
+</main>
+<script src="./pushkin-data.js"></script>
+<script src="./pushkin-notes.js"></script>
+<script src="./hrl-poem-notes.js"></script>
+<script src="./pushkin.js"></script>
+<script src="./pwa.js" defer></script>
+</body>
+</html>

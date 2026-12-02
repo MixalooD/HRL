@@ -1,10 +1,67 @@
 (() => {
+  'use strict';
+  const SKIP_KEYS = new Set(['id', 'poet', 'link', 'href', 'url', 'full', 'mode', 'lang', 'kind']);
+
+  function normalize(text) {
+    return String(text || '').toLocaleLowerCase('ru').replaceAll('ё', 'е');
+  }
+
+  function extractPlainText(value, out = []) {
+    if (value == null) return out;
+    if (typeof value === 'string') {
+      const trimmed = value.trim();
+      if (trimmed && !/^https?:\/\//i.test(trimmed)) out.push(trimmed);
+      return out;
+    }
+    if (Array.isArray(value)) {
+      for (const item of value) extractPlainText(item, out);
+      return out;
+    }
+    if (typeof value === 'object') {
+      for (const [k, v] of Object.entries(value)) {
+        if (SKIP_KEYS.has(k)) continue;
+        extractPlainText(v, out);
+      }
+    }
+    return out;
+  }
+
+  function toSearchableText(value) {
+    return extractPlainText(value).join('\n');
+  }
+
+  function findExcerpt(text, key) {
+    if (!text || !key) return null;
+    const normText = normalize(text);
+    const index = normText.indexOf(key);
+    if (index < 0) return null;
+    const start = Math.max(0, index - 55);
+    const end = Math.min(text.length, index + key.length + 110);
+    const slice = text.slice(start, end).replace(/\s+/g, ' ');
+    const matchPos = normalize(slice).indexOf(key);
+    return {
+      prefix: start > 0 ? '…' : '',
+      suffix: end < text.length ? '…' : '',
+      text: slice,
+      matchPos,
+      matchLen: key.length,
+    };
+  }
+
+  if (typeof globalThis !== 'undefined') {
+    globalThis.HRLSearch = { normalize, extractPlainText, toSearchableText, findExcerpt };
+  }
+
+  if (typeof document === 'undefined') return;
+
   const form = document.getElementById('hrl-search-form');
   const result = document.getElementById('hrl-search-results');
   const query = document.getElementById('hrl-query');
+  const clearBtn = document.getElementById('hrl-search-clear');
+  if (!form || !result || !query) return;
+
   let bookRequest;
   let generation = 0;
-  const normalize = text => text.toLocaleLowerCase('ru').replaceAll('ё', 'е');
 
   function loadBook() {
     bookRequest ??= fetch('./reader/data/b-lotman.js').then(async response => {
@@ -15,10 +72,27 @@
     return bookRequest;
   }
 
-  function hit(text, key) {
-    const index = normalize(text).indexOf(key);
-    if (index < 0) return null;
-    return (index > 55 ? '…' : '') + text.slice(Math.max(0, index - 55), index + key.length + 110) + (index + key.length + 110 < text.length ? '…' : '');
+  function syncClearButton() {
+    if (!clearBtn) return;
+    clearBtn.hidden = !query.value.trim() && !result.childElementCount && !result.textContent;
+  }
+
+  function appendHighlighted(container, excerpt) {
+    if (excerpt.prefix) container.append(document.createTextNode(excerpt.prefix));
+    if (excerpt.matchPos >= 0) {
+      const before = excerpt.text.slice(0, excerpt.matchPos);
+      const hit = excerpt.text.slice(excerpt.matchPos, excerpt.matchPos + excerpt.matchLen);
+      const after = excerpt.text.slice(excerpt.matchPos + excerpt.matchLen);
+      if (before) container.append(document.createTextNode(before));
+      const mark = document.createElement('mark');
+      mark.className = 'hrl-mark';
+      mark.textContent = hit;
+      container.append(mark);
+      if (after) container.append(document.createTextNode(after));
+    } else {
+      container.append(document.createTextNode(excerpt.text));
+    }
+    if (excerpt.suffix) container.append(document.createTextNode(excerpt.suffix));
   }
 
   function add(label, excerpt, href) {
@@ -28,52 +102,115 @@
     const title = document.createElement('strong');
     const text = document.createElement('small');
     title.textContent = label;
-    text.textContent = excerpt;
+    appendHighlighted(text, excerpt);
     link.append(title, text);
     result.append(link);
   }
+
+  function createMetaBar() {
+    const meta = document.createElement('div');
+    meta.className = 'hrl-search-meta';
+    result.append(meta);
+    return meta;
+  }
+
+  function clearSearch() {
+    generation++;
+    query.value = '';
+    result.replaceChildren();
+    syncClearButton();
+    query.focus();
+  }
+
+  if (clearBtn) clearBtn.addEventListener('click', clearSearch);
+  query.addEventListener('input', () => {
+    if (!query.value.trim()) {
+      generation++;
+      result.replaceChildren();
+    }
+    syncClearButton();
+  });
+  query.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && (query.value || result.childElementCount)) {
+      event.preventDefault();
+      clearSearch();
+    }
+  });
+  syncClearButton();
 
   form.addEventListener('submit', async event => {
     event.preventDefault();
     const run = ++generation;
     const key = normalize(query.value.trim());
-    if (!key) { result.replaceChildren(); return; }
+    if (!key) {
+      result.replaceChildren();
+      syncClearButton();
+      return;
+    }
     result.replaceChildren();
+    const meta = createMetaBar();
     let count = 0;
-    for (const poem of window.hrlStudy.poems) {
-      const excerpt = hit(poem.text, key);
+
+    for (const poem of window.hrlStudy?.poems || []) {
+      const excerpt = findExcerpt(poem.text, key);
       if (excerpt) { add(poem.title, excerpt, poem.href); count++; }
     }
     for (const poem of window.PUSHKIN_DATA || []) {
-      const excerpt = hit([poem.title, ...poem.lines, ...poem.comments].join('\n'), key);
+      const excerpt = findExcerpt([poem.title, ...poem.lines, ...poem.comments].join('\n'), key);
       if (excerpt) { add('Пушкин · ' + poem.title, excerpt, './pushkin.html#poems/' + poem.id); count++; }
     }
-    for (const record of [...window.hrlStudy.theses, ...window.hrlStudy.sources]) {
-      const excerpt = hit(record.text, key) || hit(record.title, key);
+    for (const [i, chapter] of (window.PUSHKIN_NOTES || []).entries()) {
+      const full = [chapter.title, chapter.source, ...(chapter.paragraphs || []).map(p => p.text)].filter(Boolean).join('\n');
+      const excerpt = findExcerpt(full, key);
+      if (excerpt) { add('Пушкин · ' + chapter.title, excerpt, './pushkin.html#theses/thesis-' + i); count++; }
+    }
+    for (const record of [...(window.hrlStudy?.theses || []), ...(window.hrlStudy?.sources || [])]) {
+      const excerpt = findExcerpt(record.text, key) || findExcerpt(record.title, key);
       if (excerpt) { add(record.title, excerpt, record.href); count++; }
     }
     for (const panel of document.querySelectorAll('#study > .panel:not(#poems, #theses, #sources), #reading')) {
       const text = panel.textContent;
-      const excerpt = hit(text, key);
+      const excerpt = findExcerpt(text, key);
       if (excerpt) {
         const label = document.querySelector(`#tab-${panel.id}`)?.textContent || 'Дополнительная литература';
         add(label, excerpt, `#${panel.id}`);
         count++;
       }
     }
+
+    meta.textContent = count > 0
+      ? `Найдено: ${count} · поиск по книге Лотмана…`
+      : 'Идёт поиск по книге Лотмана…';
+    syncClearButton();
+
     try {
       const blocks = await loadBook();
       if (run !== generation) return;
       let chapter = 'Беседы о русской культуре';
+      let truncated = false;
       for (const [i, [kind, text]] of blocks.entries()) {
         if (kind === 'h1' || kind === 'h2') chapter = text;
-        const excerpt = hit(text, key);
-        if (excerpt) { add(`Лотман · ${chapter}`, excerpt, `./reader/#lotman@${i}`); count++; }
-        if (count >= 60) break;
+        const excerpt = findExcerpt(text, key);
+        if (excerpt) {
+          add(`Лотман · ${chapter}`, excerpt, `./reader/#lotman@${i}`);
+          count++;
+        }
+        if (count >= 60) { truncated = true; break; }
       }
-      if (!count) result.textContent = 'Совпадений нет.';
+      if (!count) {
+        meta.textContent = 'Совпадений нет.';
+      } else {
+        meta.textContent = truncated
+          ? `Показаны первые ${count} совпадений (уточните запрос)`
+          : `Найдено: ${count}`;
+      }
     } catch {
-      if (run === generation && !count) result.textContent = 'Текст книги сейчас недоступен для поиска.';
+      if (run === generation) {
+        meta.textContent = count > 0
+          ? `Найдено: ${count} (текст книги Лотмана сейчас недоступен)`
+          : 'Текст книги сейчас недоступен для поиска.';
+      }
     }
+    syncClearButton();
   });
 })();
