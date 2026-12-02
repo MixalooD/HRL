@@ -69,11 +69,80 @@ test('HRLSearch.findExcerpt normalizes ё/е and calculates accurate highlight o
   assert.equal(excerpt.prefix, '…');
 });
 
-test('sw.js precache manifest includes hrl-theme.js and has no typo in pushkin.js', () => {
+test('sw.js precache manifest includes Boris Godunov assets and pushkin.js has no typo', () => {
   const sw = fs.readFileSync(new URL('./sw.js', import.meta.url), 'utf8');
   assert.match(sw, /hrl-theme\.js/);
+  assert.match(sw, /pushkin-godunov-data\.js/);
+  assert.match(sw, /reader\/data\/b-godunov\.js/);
+  assert.match(sw, /reader\/data\/art\/godunov-plate\.webp/);
 
   const pushkinJs = fs.readFileSync(new URL('./pushkin.js', import.meta.url), 'utf8');
   assert.doesNotMatch(pushkinJs, /посрочная/);
   assert.match(pushkinJs, /построчная/);
 });
+
+test('PUSHKIN_GODUNOV includes all 4 scholars, 56 verbatim items, cross-linked themes, comparison, seminar, and quiz', () => {
+  const code = fs.readFileSync(new URL('./pushkin-godunov-data.js', import.meta.url), 'utf8');
+  const sandbox = { window: {} };
+  vm.runInNewContext(code, sandbox, { filename: 'pushkin-godunov-data.js' });
+  const data = sandbox.window.PUSHKIN_GODUNOV;
+  assert.ok(data);
+  assert.equal(data.scholars.length, 4);
+  assert.deepEqual(
+    Array.from(data.scholars, (s) => s.id),
+    ['karpov', 'rassadin', 'gukovsky', 'khalizev'],
+  );
+
+  const allItemIds = new Set();
+  for (const scholar of data.scholars) {
+    assert.equal(scholar.plan.length, 6);
+    assert.equal(scholar.sections.length, 3);
+    for (const sec of scholar.sections) {
+      for (const item of sec.items) {
+        assert.ok(item.id && item.title && item.pages && item.text.length > 80);
+        allItemIds.add(item.id);
+      }
+    }
+  }
+  assert.equal(allItemIds.size, 56);
+
+  assert.equal(data.themes.length, 7);
+  const covered = new Set();
+  for (const theme of data.themes) {
+    assert.ok(theme.refs.length > 0);
+    for (const ref of theme.refs) {
+      assert.ok(allItemIds.has(ref.itemId), `Broken theme ref: ${ref.itemId}`);
+      covered.add(ref.itemId);
+    }
+  }
+  assert.equal(covered.size, 56);
+
+  assert.equal(data.compare.length, 6);
+  assert.equal(data.seminar.length, 8);
+  assert.equal(data.quiz.length, 12);
+});
+
+test('reader/data/b-godunov.js provides complete tragedy text, commentary links, 59 characters, and 58 graph edges', () => {
+  const code = fs.readFileSync(new URL('./reader/data/b-godunov.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(code, /#push_s002001@/);
+  assert.match(code, /#godunov@3125/);
+
+  const sandbox = { window: {} };
+  vm.runInNewContext(code, sandbox, { filename: 'reader/data/b-godunov.js' });
+  const book = sandbox.window.__BOOKS?.godunov;
+  const sch = sandbox.window.__SCH?.godunov;
+  assert.ok(book);
+  assert.ok(sch);
+  assert.equal(book.b.length, 3216);
+  assert.equal(book.c.length, 59);
+  assert.equal(Object.keys(book.n).length, 8);
+  assert.equal(book.commentary['3125'], 3190);
+  assert.equal(sch.nodes.length, 59);
+  assert.equal(sch.edges.length, 58);
+
+  const nodeIds = new Set(Array.from(sch.nodes, (n) => n[0]));
+  for (const edge of sch.edges) {
+    assert.ok(nodeIds.has(edge[0]) && nodeIds.has(edge[1]), `Edge references missing node: ${edge}`);
+  }
+});
+

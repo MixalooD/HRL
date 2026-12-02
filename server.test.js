@@ -46,6 +46,18 @@ test('Express static server serves app pages and blocks internal files', async (
     assert.equal(themeScript.status, 200);
     assert.match(themeScript.headers.get('content-type') || '', /javascript/);
 
+    const godunovScript = await fetch(`${baseUrl}/pushkin-godunov-data.js`);
+    assert.equal(godunovScript.status, 200);
+    assert.match(godunovScript.headers.get('content-type') || '', /javascript/);
+
+    const godunovBook = await fetch(`${baseUrl}/reader/data/b-godunov.js`);
+    assert.equal(godunovBook.status, 200);
+    assert.match(godunovBook.headers.get('content-type') || '', /javascript/);
+
+    const godunovPlate = await fetch(`${baseUrl}/reader/data/art/godunov-plate.webp`);
+    assert.equal(godunovPlate.status, 200);
+    assert.match(godunovPlate.headers.get('content-type') || '', /image\/webp/);
+
     const manifest = await fetch(`${baseUrl}/manifest.webmanifest`);
     assert.equal(manifest.status, 200);
     assert.match(

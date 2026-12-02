@@ -1335,7 +1335,7 @@ body.sch-open #pop { z-index: 80; }
 
 <div id="reader" class="view" lang="ru" hidden>
   <header class="rbar top">
-    <a class="ib" href="../#reading" aria-label="К дополнительной литературе">
+    <a class="ib" id="hrl-back-link" href="../#reading" aria-label="К дополнительной литературе">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><span class="lbl-wide">ИРЛ</span>
     </a>
     <button class="ib" type="button" id="btn-toc" aria-label="Содержание">
@@ -1435,11 +1435,12 @@ body.sch-open #pop { z-index: 80; }
     </div>
     <button type="button" class="ib sch-x" id="sch-x" aria-label="Закрыть">✕</button>
   </div>
+  <div id="sch-levels" hidden role="group" aria-label="Состав схемы"><button type="button" data-level="0">Авто</button><button type="button" data-level="1">Главные</button><button type="button" data-level="2">Окружение</button><button type="button" data-level="3">Все</button><span aria-live="polite"></span></div>
   <div class="sch-wrap" id="sch-wrap"><svg id="sch-svg" xmlns="http://www.w3.org/2000/svg"></svg>
     <div class="sch-zoom"><button type="button" class="sch-b" id="sch-zo" aria-label="Отдалить">−</button><button type="button" class="sch-b" id="sch-fit">Вписать</button><button type="button" class="sch-b" id="sch-zi" aria-label="Приблизить">+</button></div>
+    <div class="sch-card" id="sch-card" hidden></div>
   </div>
   <div class="sch-legend" aria-hidden="true"><span><i class="lg mar"></i>брак</span><span><i class="lg kid"></i>родители — дети</span><span><i class="lg love"></i>любовь</span><span><i class="lg foe"></i>вражда</span><span><i class="lg serve"></i>служба</span><span><i class="lg ally"></i>союз, помощь</span></div>
-  <div class="sch-card" id="sch-card" hidden></div>
 </div>
 
 <dialog id="app-settings" class="notes-transfer-dialog app-settings" aria-labelledby="settings-title">
@@ -1490,8 +1491,9 @@ body.sch-open #pop { z-index: 80; }
     <button type="button" class="btn" id="notes-import-apply">Создать копию и загрузить</button>
   </div>
 </dialog>
-<script>window.__ORDER = ['lotman'];</script>
+<script>window.__ORDER = ['lotman', 'godunov'];</script>
 <script src="./data/b-lotman.js"></script>
+<script src="./data/b-godunov.js"></script>
 <script src="./data/lotman-theses.js"></script>
 <script src="./notes-transfer.js"></script>
 <script>
@@ -1501,8 +1503,8 @@ const $ = s => document.querySelector(s);
 const $$ = s => Array.from(document.querySelectorAll(s));
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const stripTags = s => String(s).replace(/<a class="nr"[^>]*>.*?<\/a>/g, '').replace(/<[^>]+>/g, '');
-const stripNr = s => s.replace(/<a class="nr"[^>]*>.*?<\/a>/g, '');
+const stripTags = s => String(s).replace(/<a class="(?:nr|ed-ref)"[^>]*>.*?<\/a>/g, '').replace(/<[^>]+>/g, '');
+const stripNr = s => s.replace(/<a class="(?:nr|ed-ref)"[^>]*>.*?<\/a>/g, '');
 
 const BOOKS = window.__BOOKS || (document.getElementById('bookdata') ? JSON.parse(document.getElementById('bookdata').textContent) : null);
 if (!BOOKS) { document.body.insertAdjacentHTML('afterbegin', '<p style="padding:24px;font:16px Georgia,serif">Не удалось загрузить книги полки. Обновите страницу.</p>'); return; }
@@ -1512,6 +1514,10 @@ const META = {
   lotman: { title:'Беседы о русской культуре', author:'Юрий Михайлович Лотман',
     sub:'Быт и традиции русского дворянства (XVIII — начало XIX века)', year:'1994',
     genre:'история культуры', short:'Лотман', ed:'Санкт-Петербург: Искусство—СПБ, 1994. ISBN 5-210-01468-1.', orn:'rule' },
+  godunov: { title:'Борис Годунов', author:'Александр Сергеевич Пушкин',
+    year:'1825', genre:'трагедия', orig:'Том V · Академическое издание',
+    tr:'Текст и примечания Б. В. Томашевского', short:'Борис Годунов',
+    ed:'А. С. Пушкин. Полное собрание сочинений в десяти томах. Том V. Ленинград: Наука, 1978. Текст проверен и примечания составлены Б. В. Томашевским.', orn:'rule' },
   phedre: { title: 'Федра', author: 'Жан Расин', orig: 'Phèdre', year: '1677', genre: 'трагедия', tr: 'Перевод М. А. Донского', short: 'Федра',
     ed: 'Серия «Литературные памятники». Новосибирск: Наука, 1977. Издание подготовили Н. А. Жирмунская, Ю. Б. Корнеев', orn: 'meander' },
   tartuffe: { title: 'Тартюф', sub: 'или Обманщик', author: 'Мольер', orig: 'Le Tartuffe, ou l’Imposteur', year: '1664–1669', genre: 'комедия в пяти действиях', tr: 'Перевод М. Лозинского', short: 'Тартюф',
@@ -1590,7 +1596,7 @@ if (BOOKS.voron) META.voron = { title: 'Ворон', sub: 'трагикомич�
   genre: 'трагикомическая сказка в пяти действиях', tr: 'Переводчик в файле не указан', short: 'Ворон', top: 'Карло Гоцци', ed: GED, orn: 'harl', theatre: true };
 const isTheatre = id => !!(META[id] && META[id].theatre);
 const ALL = ORDER.concat(GORDER, XORDER, EORDER, BOOKS.e_about ? ['e_about'] : [], TORDER);
-const TINCT = { gulliver: 'or', apelsiny: 'harl', voron: 'harlaz', phedre: 'gules', tartuffe: 'vert', robinson: 'azure', werther: 'argent', paradise: 'sable', peterburg: 'or', frye: 'sable', ne: 'argent', barthes: 'azure', gen: 'gules' };
+const TINCT = { godunov: 'gules', gulliver: 'or', apelsiny: 'harl', voron: 'harlaz', phedre: 'gules', tartuffe: 'vert', robinson: 'azure', werther: 'argent', paradise: 'sable', peterburg: 'or', frye: 'sable', ne: 'argent', barthes: 'azure', gen: 'gules' };
 EORDER.concat(BOOKS.e_about ? ['e_about'] : []).forEach(id => { TINCT[id] = ECYC[META[id].cyc][1]; });
 const tinctOf = id => TINCT[id] || 'sable';
 (() => { const st = document.createElement('style'); st.textContent = Object.keys(TINCT).map(id => `[data-book="${id}"]{--cov:var(--t-${TINCT[id]})}`).join(''); document.head.appendChild(st); })();
@@ -2076,8 +2082,13 @@ function route() {
   if (settings.open) settings.close();
   const h = (location.hash || '').slice(1);
   closeDrawers();
+  const schMatch = /^(\w+)\/scheme(?:\/([^/]+))?$/.exec(h);
   const at = /^(\w+)@(\d+)$/.exec(h);
-  if (at && BOOKS[at[1]]) { splash(at[1]); pendingAt = { id: at[1], i: +at[2] }; history.replaceState(null, '', '#' + at[1]); openBook(at[1]); }
+  if (schMatch && BOOKS[schMatch[1]] && SCH[schMatch[1]]) {
+    pendingScheme = { id: schMatch[1], focusId: schMatch[2] ? decodeURIComponent(schMatch[2]) : null };
+    openBook(schMatch[1]);
+  }
+  else if (at && BOOKS[at[1]]) { splash(at[1]); pendingAt = { id: at[1], i: +at[2] }; history.replaceState(null, '', '#' + at[1]); openBook(at[1]); }
   else if (BOOKS[h]) { splash(h); openBook(h); }
   else if (h.startsWith('shelf/') && SHELVES.some(s => s.id === h.slice(6))) { activeShelf = h.slice(6); showView('home'); }
   else if (h === 'notes') { splash('notes'); showView('notes'); }
@@ -2085,6 +2096,7 @@ function route() {
   else { activeShelf = null; splSection = null; showView('home'); }
 }
 let pendingAt = null;
+let pendingScheme = null;
 function go(where) { if (where === 'home' && view === 'read') where = 'shelf/' + shelfForBook(curBook); if (location.hash.slice(1) === where) route(); else location.hash = where; }
 window.addEventListener('hashchange', () => { const sc = document.getElementById('scheme'); if (sc && !sc.hidden) closeScheme(); route(); });
 document.addEventListener('click', e => {
@@ -2535,6 +2547,7 @@ function makeTitlePage() {
   const m = META[curBook];
   const pg = makePage(0, '');
   const metaLine = [m.orig, m.genre].filter(Boolean).join(' · ') + (m.year ? `, ${m.year}` : '');
+  const commentary = BOOKS[curBook]?.b?.[0]?.[1]?.match?.(/<a class="ed-ref" href="([^"]+)"><sup>\*<\/sup><\/a>/);
   pg.querySelector('.pg-body').innerHTML = `
     <div class="titlepage">
       <div class="tp-top">
@@ -2549,14 +2562,32 @@ function makeTitlePage() {
         <div class="tp-actions">
           <button class="btn" type="button" data-act="start">${S.progress[curBook] && S.progress[curBook].a > 0 ? 'С начала' : 'Читать'}</button>
           <button class="btn ghost" type="button" data-act="toc">Содержание</button>
+          ${SCH[curBook] ? '<button class="btn ghost" type="button" data-act="scheme">Схема персонажей</button>' : ''}
         </div>
       </div>
       <div class="tp-mid">
         <div class="tp-hint">Листайте стрелками, свайпом или краями страницы. Цифры <b>12</b> в тексте открывают примечания.<br>Выделите фразу, чтобы сделать к ней заметку.</div>
-        <div class="tp-ed">${esc(m.ed)}</div>
+        <div class="tp-ed">${esc(m.ed)}${commentary ? ` · <a class="ed-ref" href="${esc(commentary[1])}">Комментарий к произведению</a>` : ''}</div>
       </div>
     </div>`;
   return pg;
+}
+
+const BOOK_PLATES = {
+  godunov: [
+    [7, './data/art/godunov-plate.webp', 'Заставка к «Борису Годунову», с. 5 французского издания', 'Борис Зворыкин', 'https://commons.wikimedia.org/wiki/File:BorisGodounov,_p5.png'],
+  ],
+};
+function appendBookPlate(src, label, anchor, caption, artist, source) {
+  const pg = makePage(pageEls.length + 1, label);
+  pg.dataset.plate = src;
+  pg.querySelector('.pg-body').innerHTML = `<figure class="milton-plate">
+    <a href="${esc(src)}" target="_blank" rel="noopener" aria-label="Открыть иллюстрацию крупнее: ${esc(caption)}"><img loading="lazy" src="${esc(src)}" alt="${esc(caption)}"></a>
+    <figcaption>${esc(caption)} · ${esc(artist)}${source ? ` · <a href="${esc(source)}" target="_blank" rel="noopener">Источник</a>` : ''}</figcaption>
+  </figure>`;
+  pageEls.push(pg);
+  pageStart.push(anchor);
+  pageEnd.push(anchor);
 }
 
 function buildPages(res) {
@@ -2566,8 +2597,17 @@ function buildPages(res) {
   pageStart = [-1]; pageEnd = [-1];
   blockPage = []; blockEls = [];
   const labels = derive(curBook).labels;
-  out.forEach((p, k) => {
-    const idx = k + 1;
+  let plateIdx = 0;
+  const plates = BOOK_PLATES[curBook] || [];
+  function insertPlates(endBlock, label) {
+    while (plateIdx < plates.length && plates[plateIdx][0] <= endBlock) {
+      const [, src, caption, artist, source] = plates[plateIdx++];
+      appendBookPlate(src, label, endBlock, caption, artist, source);
+    }
+  }
+  insertPlates(-1, META[curBook].title);
+  out.forEach(p => {
+    const idx = pageEls.length;
     const first = p.items.length ? p.items[0].i : (pageStart[pageStart.length - 1] || 0);
     const pg = makePage(idx + 1, labels[first]);
     const body = pg.querySelector('.pg-body');
@@ -2586,9 +2626,11 @@ function buildPages(res) {
       if (blockPage[it.i] == null) blockPage[it.i] = idx;
       (blockEls[it.i] || (blockEls[it.i] = [])).push(node);
     });
+    const lastBlock = p.items.length ? p.items[p.items.length - 1].i : first;
     pageStart.push(first);
-    pageEnd.push(p.items.length ? p.items[p.items.length - 1].i : first);
+    pageEnd.push(lastBlock);
     pageEls.push(pg);
+    insertPlates(lastBlock, labels[first]);
   });
   meas.textContent = '';
   pageEls.forEach((p, k) => { p.hidden = true; if (spread) p.classList.add(k % 2 ? 'recto' : 'verso'); book.appendChild(p); });
@@ -2688,9 +2730,27 @@ function openBook(id) {
   if ($('#gen')) $('#gen').hidden = true;
   document.body.dataset.book = id;
   $('#rtitle').textContent = META[id].title;
+  document.title = META[id].title + ' · ИРЛ';
+  const isLotman = id === 'lotman';
+  if ($('#hrl-scheme')) $('#hrl-scheme').hidden = !isLotman;
+  if ($('#hrl-theses')) $('#hrl-theses').hidden = !isLotman;
+  const backLink = $('#hrl-back-link');
+  if (backLink) {
+    if (id === 'godunov') {
+      backLink.href = '../pushkin.html#godunov';
+      backLink.setAttribute('aria-label', 'К разделу «Борис Годунов»');
+      const lbl = backLink.querySelector('.lbl-wide');
+      if (lbl) lbl.textContent = 'Пушкин';
+    } else {
+      backLink.href = '../#reading';
+      backLink.setAttribute('aria-label', 'К дополнительной литературе');
+      const lbl = backLink.querySelector('.lbl-wide');
+      if (lbl) lbl.textContent = 'ИРЛ';
+    }
+  }
   { let nc = 0; try { nc = charsOf(id).length; } catch (e) {} $('#btn-chars').hidden = !nc; }
-  { const has = !!(window.__SCH && window.__SCH[id]); let nc = 0; try { nc = charsOf(id).length; } catch (e) {}
-    $('#ch-sch').hidden = !has; $('#btn-sch').hidden = !has || (!!nc && matchMedia('(max-width: 599px)').matches); }
+  { const has = !!(window.__SCH && window.__SCH[id]);
+    $('#ch-sch').hidden = !has; $('#btn-sch').hidden = !has; }
   if (changed) { layoutKey = ''; pageEls = []; book.textContent = ''; buildToc(); }
   const p = S.progress[id];
   anchor = p ? p.a : -1;
@@ -2703,6 +2763,7 @@ function openBook(id) {
     relayout();
     if (pendingJump) { const nid = pendingJump; pendingJump = null; jumpToNote(nid); }
     if (pendingHit && pendingHit.id === id) { const h = pendingHit; pendingHit = null; SR.nq = h.q; const r = sFind(id, h.q, 3000); SR.hitBook = id; SR.hits = r.hits; SR.total = r.total; SR.pos = r.hits.findIndex(x => x.i === h.i && x.k === h.k); revealHit(h.i, h.k); }
+    if (pendingScheme && pendingScheme.id === id) { const ps = pendingScheme; pendingScheme = null; openScheme(ps.id, ps.focusId); }
   };
   if (changed) { $('#loading').hidden = false; requestAnimationFrame(() => setTimeout(() => { run(); $('#loading').hidden = true; }, 20)); }
   else run();
@@ -3138,13 +3199,31 @@ function placePop(el) {
   pop.style.left = left + 'px'; pop.style.top = top + 'px';
 }
 function setPopFor(el) { if (popFor && popFor !== el) popFor.classList.remove('on'); popFor = el; if (el) el.classList.add('on'); }
+function showBookComment(label, html, el, pin) {
+  clearTimeout(hoverT); clearTimeout(hideT); setPopFor(el); pinned = !!pin;
+  pop.classList.remove('charpop');
+  pop.innerHTML = `<div class="pop-h"><span class="pop-k">${label}</span><button type="button" class="pop-x" aria-label="Закрыть">×</button></div>${html}`;
+  pop.hidden = false; pop.scrollTop = 0; placePop(el);
+}
 function openNote(n, el, pin) {
   const d = BOOKS[curBook].n[n]; if (!d || !el) return;
-  clearTimeout(hideT); setPopFor(el); pinned = !!pin;
-  pop.classList.remove('charpop');
-  pop.innerHTML = `<div class="pop-h"><span class="pop-k">${NOTE_LABEL(n)}</span><button type="button" class="pop-x" aria-label="Закрыть">×</button></div>`
-    + (d[0] ? `<p class="pop-l">${d[0]}</p>` : '') + `<p class="pop-b">${d[1]}</p>`;
-  pop.hidden = false; pop.scrollTop = 0; placePop(el);
+  showBookComment(NOTE_LABEL(n), (d[0] ? `<p class="pop-l">${d[0]}</p>` : '') + `<p class="pop-b">${d[1]}</p>`, el, pin);
+}
+function editorialRange(a) {
+  if (!a || !a.matches || !a.matches('a.ed-ref')) return null;
+  const target = /^#(\w+)@(\d+)$/.exec(a.hash || a.getAttribute('href') || '');
+  if (!target || target[1] !== curBook) return null;
+  const start = Number(target[2]), end = BOOKS[curBook].commentary?.[start];
+  return end === undefined ? null : [start, end];
+}
+function openBookReference(a, el, pin, range) {
+  if (!range) { openNote(a.dataset.n, el, pin); return; }
+  const lines = BOOKS[curBook].b.slice(...range).map(([kind, text]) => {
+    const html = String(text || '').replace(/<a class="ed-ref"[^>]*><sup>\*<\/sup><\/a>/g, '')
+      .replace(/<span class="ch"[^>]*>(.*?)<\/span>/g, '$1');
+    return kind === 'v' ? `<div>${html || '<br>'}</div>` : `<p>${html}</p>`;
+  });
+  showBookComment('Комментарий', `<div class="pop-b editorial-comment">${lines.join('')}</div>`, el, pin);
 }
 function openNotePop(id, el) {
   const n = S.notes[id]; if (!n) return;
@@ -3171,6 +3250,7 @@ pop.addEventListener('click', e => {
   if (ca) {
     e.stopPropagation();
     const cid = pop.dataset.cid, P = +pop.dataset.p;
+    if (ca.dataset.cact === 'scheme') { openScheme(curBook, cid); return; }
     if (ca.dataset.cact === 'gen') { closePop(); go('gen/' + encodeURIComponent(ca.dataset.p)); return; }
     if (ca.dataset.cact === 'spoil') openChar(cid, popFor, P, true, true);
     else if (ca.dataset.cact === 'hide') openChar(cid, popFor, P, false, true);
@@ -3182,14 +3262,28 @@ pop.addEventListener('click', e => {
   if (b.dataset.pa === 'edit') { const n = S.notes[b.dataset.id]; if (n) openEditor(Object.assign({}, n), false); }
   else if (b.dataset.pa === 'all') { closePop(); go('notes'); }
 });
+stage.addEventListener('keydown', e => {
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.ch[role="button"]')) {
+    e.preventDefault(); e.stopPropagation(); e.target.click();
+  }
+});
 document.addEventListener('click', e => {
   if (view !== 'read') return;
-  const a = e.target.closest('a.nr, a.xref');
-  if (a) {
+  const a = e.target.closest('a.nr, a.xref, a.ed-ref');
+  const range = a && editorialRange(a);
+  if (a && (a.dataset.n || range)) {
     e.preventDefault();
-    if (pop.contains(a)) { openNote(a.dataset.n, popFor || a, true); return; }
+    if (pop.contains(a)) { openBookReference(a, popFor || a, true, range); return; }
     if (popFor === a && pinned) { closePop(); return; }
-    openNote(a.dataset.n, a, true); return;
+    openBookReference(a, a, true, range); return;
+  }
+  if (a && a.matches('a.ed-ref')) {
+    const jump = /^#(\w+)@(\d+)$/.exec(a.hash || a.getAttribute('href') || '');
+    if (jump && jump[1] === curBook) {
+      e.preventDefault();
+      const k = pageForBlock(+jump[2]);
+      closePop(); show(k, k > cur ? 1 : -1); return;
+    }
   }
   const chEl = e.target.closest('.ch');
   if (chEl && !getSelection().toString() && !pop.contains(chEl)) {
@@ -3212,17 +3306,18 @@ if (canHover) {
   document.addEventListener('mouseover', e => {
     if (view !== 'read') return;
     const t = e.target; if (!t.closest) return;
-    const a = t.closest('a.nr');
-    if (a && !pop.contains(a)) {
+    const a = t.closest('a.nr, a.ed-ref');
+    const range = a && editorialRange(a);
+    if (a && (a.dataset.n || range) && !pop.contains(a)) {
       clearTimeout(hideT);
       if (popFor === a || (pinned && !pop.hidden)) return;
-      clearTimeout(hoverT); hoverT = setTimeout(() => openNote(a.dataset.n, a, false), 130);
+      clearTimeout(hoverT); hoverT = setTimeout(() => openBookReference(a, a, false, range), 130);
     } else if (t.closest('#pop')) clearTimeout(hideT);
   });
   document.addEventListener('mouseout', e => {
     if (view !== 'read') return;
     const t = e.target; if (!t.closest) return;
-    const a = t.closest('a.nr, #pop');
+    const a = t.closest('a.nr, a.ed-ref, #pop');
     if (!a || (e.relatedTarget && a.contains(e.relatedTarget))) return;
     clearTimeout(hoverT);
     if (!pinned) hideT = setTimeout(closePop, 260);
@@ -3249,6 +3344,9 @@ function openChar(cid, el, P, spoil, keepPlace) {
   let h = `<div class="pop-h"><span class="pop-k">Персонаж</span><button type="button" class="pop-x" aria-label="Закрыть">×</button></div>
     <div class="cp-name">${esc(c.name)}</div><div class="cp-role">${esc(c.role)}</div><p class="cp-intro">${esc(c.intro)}</p>
     <div class="cp-pos"><span>К этому месту · <b>${pct}%</b></span><span>${esc(posLabel(P))}</span></div>`;
+  if (SCH[curBook] && SCH[curBook].nodes.some(n => n[0] === cid)) {
+    h += `<button class="cp-gen" type="button" data-cact="scheme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="4.5"/><rect x="3" y="16.5" width="6" height="4.5"/><rect x="15" y="16.5" width="6" height="4.5"/><path d="M12 7.5V12M6 16.5V12h12v4.5"/></svg>Показать на схеме связей</button>`;
+  }
   if (GEN && c.gen && GEN.rel[c.gen]) h += `<button class="cp-gen" type="button" data-cact="gen" data-p="${esc(c.gen)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="19" r="2"/><path d="M12 7v5M5 17v-5h14v5"/></svg>${esc(c.gen)} в родословной</button>`;
   if (!spoil) {
     if (now) {
@@ -3360,7 +3458,52 @@ function strokePath(s) {
   return `<path class="k-${s.c}" d="${d}" stroke-width="${w.toFixed(2)}"/>`;
 }
 function renderInk() { const g = schSvg.querySelector('.ink'); if (g) g.innerHTML = inkOf(sch.book).s.map(strokePath).join(''); updUndo(); }
+function placeEdgeLabels() {
+  const layer = schSvg.querySelector('.edge-labels');
+  if (!layer) return null;
+  layer.replaceChildren();
+  const occupied = [...schSvg.querySelectorAll('.sn, .sz text')].map(el => el.getBBox());
+  for (const edge of schSvg.querySelectorAll('.edges .se')) {
+    const source = edge.querySelector('text');
+    if (!source) continue;
+    const text = source.cloneNode(true);
+    text.removeAttribute('display');
+    source.setAttribute('display', 'none');
+    const path = edge.querySelector('path'), length = path.getTotalLength();
+    const group = edge.cloneNode(false);
+    layer.append(group); group.append(text);
+    text.setAttribute('x', 0); text.setAttribute('y', 0);
+    const glyph = text.getBBox();
+    const anchors = [.5, .4, .6, .3, .7, .2, .8].map(f => path.getPointAtLength(f * length));
+    let found;
+    for (let row = 0; !found && row < 20; row++) {
+      for (const dy of row ? [-row * 16, row * 16] : [0]) {
+        for (const point of anchors) {
+          const x = point.x, y = point.y - 5 + dy;
+          const box = { x: x + glyph.x - 4, y: y + glyph.y - 3, width: glyph.width + 8, height: glyph.height + 6 };
+          if (occupied.some(b => box.x < b.x + b.width && box.x + box.width > b.x && box.y < b.y + b.height && box.y + box.height > b.y)) continue;
+          found = { x, y, box, point }; break;
+        }
+        if (found) break;
+      }
+    }
+    if (!found) {
+      const point = anchors[0];
+      found = { x: point.x, y: point.y - 5, box: { x: point.x + glyph.x, y: point.y + glyph.y, width: glyph.width, height: glyph.height }, point };
+    }
+    const { x, y, box, point } = found;
+    occupied.push(box);
+    text.setAttribute('x', x); text.setAttribute('y', y);
+    if (Math.abs(y - point.y) > 18) {
+      const line = document.createElementNS(SNS, 'line');
+      for (const [attr, val] of Object.entries({ x1: point.x, y1: point.y, x2: x, y2: y > point.y ? box.y : box.y + box.height })) line.setAttribute(attr, val);
+      group.prepend(line);
+    }
+  }
+  return layer.childElementCount ? layer.getBBox() : null;
+}
 function schRender() {
+  $('#sch-card').hidden = true;
   const D = schData(sch.book); if (!D) return;
   const ids = new Set(charsOf(sch.book).map(c => c.id));
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
@@ -3369,16 +3512,67 @@ function schRender() {
     const a = Math.min(...ns.map(n => n.x - n.w / 2)) - 16, b = Math.max(...ns.map(n => n.x + n.w / 2)) + 16, c = Math.min(...ns.map(n => n.y - NH / 2)) - 28, d = Math.max(...ns.map(n => n.y + NH / 2)) + 14;
     return [z[0], a, c, b - a, d - c]; }).filter(Boolean);
   ZB.forEach(z => { x0 = Math.min(x0, z[1]); y0 = Math.min(y0, z[2]); x1 = Math.max(x1, z[1] + z[3]); y1 = Math.max(y1, z[2] + z[4]); });
-  sch.full = { x: x0 - 40, y: y0 - 40, w: x1 - x0 + 80, h: y1 - y0 + 80 };
   const kidDone = new Set();
   schSvg.innerHTML = `<g class="zones">${ZB.map(z => svgEl('g', { class: 'sz' }, svgEl('rect', { x: z[1], y: z[2], width: z[3], height: z[4] }) + svgEl('text', { x: z[1] + 9, y: z[2] + 17 }, esc(z[0])))).join('')}</g>
     <g class="edges">${D.edges.map((e, i) => edgeSvg(e, D, i, kidDone)).join('')}</g>
-    <g class="nodes">${D.nodes.map(n => nodeSvg(n, ids.has(n.id))).join('')}</g><g class="ink"></g>`;
+    <g class="edge-labels" pointer-events="none"></g><g class="nodes">${D.nodes.map(n => nodeSvg(n, ids.has(n.id))).join('')}</g><g class="ink"></g>`;
+  const edges = schSvg.querySelector('.edges');
+  function layoutLabels() {
+    const labels = placeEdgeLabels();
+    const left = labels ? Math.min(x0, labels.x) : x0, top = labels ? Math.min(y0, labels.y) : y0;
+    const right = labels ? Math.max(x1, labels.x + labels.width) : x1, bottom = labels ? Math.max(y1, labels.y + labels.height) : y1;
+    sch.full = { x: left - 40, y: top - 40, w: right - left + 80, h: bottom - top + 80 };
+  }
+  layoutLabels();
+  if (document.fonts && document.fonts.status === 'loading') document.fonts.ready.then(() => {
+    if (edges.isConnected && !schEl.hidden) { layoutLabels(); showCastLevel(); }
+  });
   renderInk(); schFit(true); schSelect(null);
 }
-function setVB() { const v = sch.vb; schSvg.setAttribute('viewBox', `${v.x} ${v.y} ${v.w} ${v.h}`); }
+const layered = id => id === 'godunov';
+const entourage = new Set([11,12,13,14,17,18,19,20,21,22,27,28,32,34,35,36,37]);
+function castLevel(id) {
+  const n = Number(String(id).slice(1));
+  return n < 10 ? 1 : entourage.has(n) ? 2 : 3;
+}
+let pinnedLevel = 0, openingScale = 1, currentLevel = 0;
+function showCastLevel() {
+  if (!layered(sch.book) || !sch.vb || !schWrap.clientWidth) return;
+  const ratio = sch.vb.w / schWrap.clientWidth / openingScale;
+  const level = pinnedLevel || Math.max(sch.sel ? castLevel(sch.sel) : 1, ratio >= 1.65 ? 3 : ratio >= 1.2 ? 2 : 1);
+  if (level !== currentLevel) {
+    currentLevel = level;
+    for (const g of schSvg.querySelectorAll('.sn,.edges .se')) {
+      const d = g.dataset;
+      g.classList.toggle('sch-omitted', (d.id ? castLevel(d.id) : Math.max(castLevel(d.a), castLevel(d.b))) > level);
+    }
+  }
+  for (const g of schSvg.querySelectorAll('.edge-labels .se')) {
+    const { a, b } = g.dataset;
+    g.classList.toggle('sch-omitted', Math.max(castLevel(a), castLevel(b)) > level || (level === 3 && a !== sch.sel && b !== sch.sel));
+  }
+  const bar = $('#sch-levels');
+  for (const btn of bar.querySelectorAll('button')) btn.setAttribute('aria-pressed', String(+btn.dataset.level === pinnedLevel));
+  const label = pinnedLevel ? '' : ['', 'Главные (10)', 'Окружение (27)', 'Все (59)'][level];
+  if (bar.lastElementChild.textContent !== label) bar.lastElementChild.textContent = label;
+}
+function fitCast(level) {
+  const nodes = schData(sch.book).nodes.filter(n => castLevel(n.id) <= level);
+  const left = Math.min(...nodes.map(n => n.x - n.w / 2)) - 32, right = Math.max(...nodes.map(n => n.x + n.w / 2)) + 32;
+  const top = Math.min(...nodes.map(n => n.y)) - 60, bottom = Math.max(...nodes.map(n => n.y)) + 60;
+  const r = schWrap.getBoundingClientRect(), scale = Math.max((right - left) / r.width, (bottom - top) / r.height);
+  if (level === 1) openingScale = scale;
+  const w = r.width * scale, h = r.height * scale;
+  sch.vb = { x: (left + right - w) / 2, y: (top + bottom - h) / 2, w, h }; setVB();
+}
+$('#sch-levels').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  schSelect(null); pinnedLevel = +b.dataset.level; fitCast(pinnedLevel || 1);
+});
+function setVB() { const v = sch.vb; schSvg.setAttribute('viewBox', `${v.x} ${v.y} ${v.w} ${v.h}`); showCastLevel(); }
 function schFit(initial) {
   const f = sch.full, r = schWrap.getBoundingClientRect(); if (!f || !r.width) return;
+  if (layered(sch.book)) { fitCast(pinnedLevel || (initial ? 1 : 3)); return; }
   let s = Math.max(f.w / r.width, f.h / r.height);
   let cx = f.x + f.w / 2, cy = f.y + f.h / 2;
   if (initial === true && s > 1.6) {          // мелко: показываем крупнее, по центру — самый связанный герой
@@ -3398,11 +3592,22 @@ function zoomAt(f, cx, cy) {
   sch.vb = { x: wx - (wx - v.x) * k, y: wy - (wy - v.y) * k, w: v.w * k, h: v.h * k }; setVB();
 }
 function schSelect(id) {
+  const card = $('#sch-card');
+  const changingPanel = card.hidden === !!id;
+  const previous = changingPanel && sch.vb ? schWrap.getBoundingClientRect() : null;
+  const cardVisibility = visible => {
+    card.hidden = !visible;
+    if (!previous || !previous.width) return;
+    const rect = schWrap.getBoundingClientRect(), v = sch.vb, scale = v.w / previous.width;
+    const w = rect.width * scale, h = rect.height * scale;
+    sch.vb = { x: v.x + (v.w - w) / 2, y: v.y + (v.h - h) / 2, w, h }; setVB();
+  };
   sch.sel = id;
-  const D = schData(sch.book), card = $('#sch-card');
+  if (sch.vb) showCastLevel();
+  const D = schData(sch.book);
   $$('#sch-svg .sn').forEach(g => { g.classList.toggle('sel', g.dataset.id === id); g.classList.toggle('dim', !!id && g.dataset.id !== id && !D.edges.some(e => (e[0] === id && e[1] === g.dataset.id) || (e[1] === id && e[0] === g.dataset.id))); });
   $$('#sch-svg .se').forEach(g => g.classList.toggle('dim', !!id && g.dataset.a !== id && g.dataset.b !== id));
-  if (!id) { card.hidden = true; return; }
+  if (!id) { cardVisibility(false); return; }
   const n = D.N[id], c = charsOf(sch.book).find(x => x.id === id);
   const rel = D.edges.filter(e => e[0] === id || e[1] === id).map(e => {
     const other = D.N[e[0] === id ? e[1] : e[0]], t = e[2];
@@ -3414,7 +3619,7 @@ function schSelect(id) {
   card.innerHTML = `<button class="ib x" type="button" data-sca="close" aria-label="Закрыть">✕</button><h3>${esc(n.name)}</h3><div class="r">${esc(c ? c.role : n.role)}</div>
     ${c ? `<p>${esc(c.intro)}</p>` : ''}${rel.length ? `<ul>${rel.join('')}</ul>` : ''}
     <div class="acts">${c ? `<button class="btn" type="button" data-sca="char" data-id="${id}">Хроника персонажа</button>` : ''}</div>`;
-  card.hidden = false;
+  cardVisibility(true);
 }
 $('#sch-card').addEventListener('click', e => {
   const b = e.target.closest('[data-sca]'); if (!b) return;
@@ -3431,13 +3636,25 @@ function saveInk(strokes) {
   if (R.ready && R.col) { const b = sch.book, body = { book: b, t, s: JSON.stringify(strokes) }; chain('ink_' + b, () => R.col.doc('ink_' + b).set(body)).catch(() => {}); }
 }
 function updUndo() { const u = $('#sch-undo'); if (u) u.disabled = !sch.undo.length; const c = $('#sch-clear'); if (c) c.disabled = !inkOf(sch.book).s.length; }
-function openScheme(b) {
+function openScheme(b, focusId) {
   b = b || curBook; if (!SCH[b]) return;
+  $('#sch-levels').hidden = !layered(b);
+  currentLevel = 0; pinnedLevel = focusId ? castLevel(focusId) : 0; sch.sel = null;
   sch.book = b; sch.undo = []; schEl.hidden = false; document.body.classList.add('sch-open'); closeDrawers(); closePop();
   $('#sch-book').textContent = META[b] ? (META[b].author ? META[b].author + ' · ' : '') + META[b].title : '';
-  resetClear(); requestAnimationFrame(schRender);
+  resetClear(); requestAnimationFrame(() => {
+    schRender();
+    if (focusId && schData(b)?.N?.[focusId]) {
+      schSelect(focusId);
+      const n = schData(b).N[focusId], v = sch.vb;
+      v.x = n.x - v.w / 2; v.y = n.y - v.h / 2; setVB();
+    }
+  });
 }
-function closeScheme() { closePop(); document.body.classList.remove('sch-open'); schEl.hidden = true; sch.draw = null; sch.ptrs.clear(); }
+function closeScheme() {
+  closePop(); document.body.classList.remove('sch-open'); schEl.hidden = true; sch.draw = null; sch.ptrs.clear();
+  if (/^#\w+\/scheme/.test(location.hash) && curBook) history.replaceState(null, '', '#' + curBook);
+}
 $('#btn-sch').addEventListener('click', () => openScheme());
 $('#ch-sch').addEventListener('click', () => openScheme());
 $('#sch-x').addEventListener('click', closeScheme);
@@ -3462,7 +3679,7 @@ $('#sch-clear').addEventListener('click', () => {
   sch.undo.push({ t: 'clear', items }); saveInk([]); renderInk(); resetClear();
 });
 window.addEventListener('resize', () => { if (!schEl.hidden && sch.vb) schFit(true); });
-schWrap.addEventListener('wheel', e => { if (schEl.hidden) return; e.preventDefault(); zoomAt(e.deltaY < 0 ? 1.15 : 1 / 1.15, e.clientX, e.clientY); }, { passive: false });
+schWrap.addEventListener('wheel', e => { if (schEl.hidden || e.target.closest('#sch-card')) return; e.preventDefault(); zoomAt(e.deltaY < 0 ? 1.15 : 1 / 1.15, e.clientX, e.clientY); }, { passive: false });
 function eraseAt(wx, wy) {
   const s = inkOf(sch.book).s, rr = Math.max(8, sch.vb.w / 90), hit = [];
   s.forEach((st, i) => { for (let k = 0; k < st.p.length; k += 3) if (Math.hypot(st.p[k] - wx, st.p[k + 1] - wy) < rr + st.w) { hit.push(i); break; } });
@@ -3562,7 +3779,9 @@ stage.addEventListener('click', e => {
 });
 book.addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b) return;
-  if (b.dataset.act === 'start') show(1, 1); else openDrawer($('#toc'));
+  if (b.dataset.act === 'start') show(1, 1);
+  else if (b.dataset.act === 'scheme') openScheme();
+  else openDrawer($('#toc'));
 });
 let sx = 0, sy = 0, st = 0;
 stage.addEventListener('touchstart', e => { const t = e.touches[0]; sx = t.clientX; sy = t.clientY; st = Date.now(); }, { passive: true });

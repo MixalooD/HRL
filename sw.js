@@ -1,5 +1,5 @@
 // Generated from the complete static release.
-const revision = "0371cf5a95ad3a02";
+const revision = "5d8fc0d2c56e9440";
 const files = [
   "index.html",
   "manifest.webmanifest",
@@ -16,6 +16,7 @@ const files = [
   "pushkin.js",
   "pushkin-data.js",
   "pushkin-notes.js",
+  "pushkin-godunov-data.js",
   "gb/book.svg",
   "gb/candle.svg",
   "gb/corner-dark.svg",
@@ -26,6 +27,8 @@ const files = [
   "icons/icon-192.png",
   "icons/icon-512.png",
   "icons/icon-maskable-512.png",
+  "reader/data/art/godunov-plate.webp",
+  "reader/data/b-godunov.js",
   "reader/data/b-lotman.js",
   "reader/data/lotman-theses.js",
   "reader/hrl-reader.css",

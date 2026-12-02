@@ -60,16 +60,37 @@
   const clearBtn = document.getElementById('hrl-search-clear');
   if (!form || !result || !query) return;
 
-  let bookRequest;
+  let booksRequest;
   let generation = 0;
 
-  function loadBook() {
-    bookRequest ??= fetch('./reader/data/b-lotman.js').then(async response => {
-      if (!response.ok) throw new Error('Book data unavailable');
-      const js = await response.text();
-      return JSON.parse(js.slice(js.indexOf('{"b":'), js.lastIndexOf(';'))).b;
-    }).catch(error => { bookRequest = undefined; throw error; });
-    return bookRequest;
+  function stripHtml(text) {
+    return String(text || '')
+      .replace(/<a class="(?:nr|ed-ref)"[^>]*>.*?<\/a>/g, '')
+      .replace(/<[^>]+>/g, '')
+      .replace(/&nbsp;/g, ' ');
+  }
+
+  function parseBookBlocks(js, marker) {
+    const pos = js.indexOf(marker);
+    if (pos < 0) return [];
+    const start = js.indexOf('{"b":', pos);
+    const end = js.indexOf(';\n', start);
+    const jsonSlice = end > start ? js.slice(start, end) : js.slice(start, js.lastIndexOf(';'));
+    return JSON.parse(jsonSlice).b || [];
+  }
+
+  function loadBooks() {
+    booksRequest ??= Promise.all([
+      fetch('./reader/data/b-lotman.js').then(async response => {
+        if (!response.ok) throw new Error('Lotman unavailable');
+        return { id: 'lotman', prefix: 'Лотман', fallback: 'Беседы о русской культуре', blocks: parseBookBlocks(await response.text(), '__BOOKS.lotman') };
+      }),
+      fetch('./reader/data/b-godunov.js').then(async response => {
+        if (!response.ok) throw new Error('Godunov unavailable');
+        return { id: 'godunov', prefix: 'Борис Годунов', fallback: 'Борис Годунов', blocks: parseBookBlocks(await response.text(), '__BOOKS.godunov') };
+      }),
+    ]).catch(error => { booksRequest = undefined; throw error; });
+    return booksRequest;
   }
 
   function syncClearButton() {
@@ -164,6 +185,18 @@
       const excerpt = findExcerpt(full, key);
       if (excerpt) { add('Пушкин · ' + chapter.title, excerpt, './pushkin.html#theses/thesis-' + i); count++; }
     }
+    for (const scholar of window.PUSHKIN_GODUNOV?.scholars || []) {
+      for (const sec of scholar.sections || []) {
+        for (const item of sec.items || []) {
+          const full = [scholar.author, scholar.biblio, sec.title, item.title, item.pages, item.text].filter(Boolean).join('\n');
+          const excerpt = findExcerpt(full, key);
+          if (excerpt) {
+            add(`Пушкин · «Борис Годунов» · ${scholar.author} · ${item.title}`, excerpt, `./pushkin.html#godunov/${item.id}`);
+            count++;
+          }
+        }
+      }
+    }
     for (const record of [...(window.hrlStudy?.theses || []), ...(window.hrlStudy?.sources || [])]) {
       const excerpt = findExcerpt(record.text, key) || findExcerpt(record.title, key);
       if (excerpt) { add(record.title, excerpt, record.href); count++; }
@@ -179,23 +212,27 @@
     }
 
     meta.textContent = count > 0
-      ? `Найдено: ${count} · поиск по книге Лотмана…`
-      : 'Идёт поиск по книге Лотмана…';
+      ? `Найдено: ${count} · поиск по текстам в читалке…`
+      : 'Идёт поиск по текстам в читалке…';
     syncClearButton();
 
     try {
-      const blocks = await loadBook();
+      const loadedBooks = await loadBooks();
       if (run !== generation) return;
-      let chapter = 'Беседы о русской культуре';
       let truncated = false;
-      for (const [i, [kind, text]] of blocks.entries()) {
-        if (kind === 'h1' || kind === 'h2') chapter = text;
-        const excerpt = findExcerpt(text, key);
-        if (excerpt) {
-          add(`Лотман · ${chapter}`, excerpt, `./reader/#lotman@${i}`);
-          count++;
+      for (const book of loadedBooks) {
+        let chapter = book.fallback;
+        for (const [i, [kind, rawText]] of book.blocks.entries()) {
+          const plain = stripHtml(rawText);
+          if (kind === 'h1' || kind === 'h2') chapter = plain;
+          const excerpt = findExcerpt(plain, key);
+          if (excerpt) {
+            add(`${book.prefix} · ${chapter}`, excerpt, `./reader/#${book.id}@${i}`);
+            count++;
+          }
+          if (count >= 60) { truncated = true; break; }
         }
-        if (count >= 60) { truncated = true; break; }
+        if (truncated) break;
       }
       if (!count) {
         meta.textContent = 'Совпадений нет.';
@@ -207,8 +244,8 @@
     } catch {
       if (run === generation) {
         meta.textContent = count > 0
-          ? `Найдено: ${count} (текст книги Лотмана сейчас недоступен)`
-          : 'Текст книги сейчас недоступен для поиска.';
+          ? `Найдено: ${count} (тексты читалки сейчас недоступны)`
+          : 'Тексты читалки сейчас недоступны для поиска.';
       }
     }
     syncClearButton();

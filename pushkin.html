@@ -47,19 +47,20 @@
   <header class="hrl-section-heading">
     <p class="label">История русской литературы</p>
     <h2>Александр Пушкин</h2>
-    <p class="intro">Южная и михайловская лирика · тексты, комментарии и подготовка к семинару</p>
+    <p class="intro">Южная и михайловская лирика, «Борис Годунов» · тексты, конспекты и подготовка к семинару</p>
   </header>
   <div class="tabs-bar">
     <nav class="tabs" aria-label="Материалы о Пушкине">
       <a class="tab" href="#poems">Стихи</a>
       <a class="tab" href="#theses">Тезисы</a>
+      <a class="tab" href="#godunov">Борис Годунов</a>
       <a class="tab" href="#quiz">Тест</a>
     </nav>
   </div>
   <div class="pushkin-search" role="search">
     <label for="search">Поиск по разделу</label>
     <div class="pushkin-search-row">
-      <input id="search" type="search" placeholder="Слово, строка, комментарий, тезис">
+      <input id="search" type="search" placeholder="Слово, строка, комментарий, тезис, «Борис Годунов»">
       <button type="button" class="btn hrl-search-clear" id="search-clear" hidden>Очистить</button>
     </div>
     <div id="results" aria-live="polite"></div>
@@ -70,9 +71,12 @@
     <article id="poem"></article>
   </section>
   <section id="theses" class="panel">
-    <h2>Конспекты исследователей</h2>
-    <p>Учебный пересказ статей Е. О. Ларионовой и М. Н. Виролайнен и примечаний к стихам.</p>
+    <h2>Конспекты исследователей · лирика</h2>
+    <p>Учебный пересказ статей Е. О. Ларионовой и М. Н. Виролайнен и примечаний к стихам. Конспекты по трагедии вынесены в раздел <a href="#godunov">«Борис Годунов»</a>.</p>
     <div id="notes"></div>
+  </section>
+  <section id="godunov" class="panel" hidden>
+    <div id="godunov-root"></div>
   </section>
   <section id="quiz" class="panel">
     <h2>Тест</h2>
@@ -89,6 +93,8 @@
 </main>
 <script src="./pushkin-data.js"></script>
 <script src="./pushkin-notes.js"></script>
+<script src="./pushkin-godunov-data.js"></script>
+<script src="./reader/data/b-godunov.js"></script>
 <script src="./hrl-poem-notes.js"></script>
 <script src="./pushkin.js"></script>
 <script src="./pwa.js" defer></script>

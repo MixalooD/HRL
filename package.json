@@ -6,8 +6,8 @@
   "scripts": {
     "dev": "node server.js",
     "start": "node server.js",
-    "build": "node --check server.js && node --check hrl-theme.js && node --check hrl-search.js && node --check pushkin.js",
-    "lint": "node --check server.js && node --check hrl-theme.js && node --check hrl-search.js && node --check pushkin.js",
+    "build": "node --check server.js && node --check hrl-theme.js && node --check hrl-search.js && node --check pushkin.js && node --check pushkin-godunov-data.js && node --check reader/data/b-godunov.js",
+    "lint": "node --check server.js && node --check hrl-theme.js && node --check hrl-search.js && node --check pushkin.js && node --check pushkin-godunov-data.js && node --check reader/data/b-godunov.js",
     "test": "node --test server.test.js site.test.js"
   },
   "dependencies": {
